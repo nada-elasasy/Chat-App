@@ -1,16 +1,46 @@
-# chat_app
+Scholar Chat 🎓💬
+A Flutter chat application that uses Firebase Authentication for user authentication and Cloud Firestore to manage chat data.
 
-A new Flutter project.
+Features 🚀
+• 🔐 User authentication with Firebase
+• 💬 Chat application powered by Cloud Firestore
+• ☁️ Firebase integration for managing user and chat data
+• ⏳ Loading indicator while requests are running
+• 🎨 Custom fonts and image assets
+• 🧩 Reusable and organized Flutter widgets
 
-## Getting Started
+Screenshots 📸
+<img src="screenshots/login.png" width="250">
+<img src="screenshots/chat.png" width="250>
 
-This project is a starting point for a Flutter application.
+Built With 🛠️
+• Flutter & Dart
+• Firebase Authentication
+• Cloud Firestore
+• modal_progress_hud_nsn
+• cupertino_icons
 
-A few resources to get you started if this is your first Flutter project:
+Getting Started 💻
+To run this project locally:
 
-- [Lab: Write your first Flutter app](https://flutter.dev/docs/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://flutter.dev/docs/cookbook)
+git clone YOUR_GITHUB_REPOSITORY_LINK
+cd scholar_chat
+flutter pub get
+flutter run
+Firebase Setup 🔥
+• Create a Firebase project.
+• Connect your Flutter application to Firebase.
+• Enable Firebase Authentication.
+• Set up Cloud Firestore.
+• Make sure Firebase configuration files are added to the project.
 
-For help getting started with Flutter, view our
-[online documentation](https://flutter.dev/docs), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Project Structure 📂
+lib/
+assets/
+images/
+fonts/
+Author ✍️
+Nada Mohamed El-Asasy
+
+• GitHub: nada-elasasy
+• LinkedIn: Nada Mohamed
