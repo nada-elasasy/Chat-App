@@ -10,7 +10,7 @@ A Flutter chat app with user authentication and messages stored in Cloud Firesto
 - 🎨 Gradient UI with custom Pacifico font
 
 ## Screenshots 📸
-<img src="screenshots/login.png" width="250"> <img src="screenshots/chat.png" width="250"><img src="screenshots/register.png">
+<img src="screenshots/login.png" width="250"> <img src="screenshots/chat.png" width="250"><img src="screenshots/register.png" width="250">
 
 ## Built With 🛠️
 - Flutter & Dart
