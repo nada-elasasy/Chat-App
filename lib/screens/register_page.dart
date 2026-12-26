@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import 'package:scholar_chat/constants.dart';
+import 'package:scholar_chat/helper/auth_error.dart';
 import 'package:scholar_chat/helper/show_snack_par.dart';
 import 'package:scholar_chat/screens/chat_page.dart';
 import 'package:scholar_chat/widgets/custom_button.dart';
@@ -43,10 +44,11 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 Text(
                   'Scholar Chat',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 32,
                     color: Colors.white,
-                    fontFamily: 'pacifico',
+                    fontFamily: 'Pacifico',
                   ),
                 ),
                 SizedBox(
@@ -80,6 +82,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   height: 10,
                 ),
                 CustomFormField(
+                    obscureText: true,
                     onChanged: (data) {
                       password = data;
                     },
@@ -95,23 +98,19 @@ class _RegisterPageState extends State<RegisterPage> {
                         setState(() {});
                         try {
                           await registerUser();
-                          Navigator.pushNamed(context, ChatPage.id);
-                          showSnackBar(context, 'success');
+                          if (!context.mounted) return;
+                          Navigator.pushNamedAndRemoveUntil(
+                              context, ChatPage.id, (route) => false);
                         } on FirebaseAuthException catch (e) {
-                          if (e.code == 'weak-password') {
-                            showSnackBar(
-                                context, 'The password provided is too weak.');
-                          } else if (e.code == 'email-already-in-use') {
-                            showSnackBar(context,
-                                'The account already exists for that email.');
-                          }
-                        } catch (e) {
-                          showSnackBar(context, 'there was an error');
+                          if (!context.mounted) return;
+                          showSnackBar(context, authErrorMessage(e.code));
+                        } catch (_) {
+                          if (!context.mounted) return;
+                          showSnackBar(context, authErrorMessage(''));
                         }
-                        isLoading = false;
-                        setState(() {});
+                        if (mounted) setState(() => isLoading = false);
                       } else {
-                        showSnackBar(context, 'there was an error');
+                        showSnackBar(context, 'Please fill in all fields.');
                       }
                     }),
                 SizedBox(
@@ -124,9 +123,12 @@ class _RegisterPageState extends State<RegisterPage> {
                       color: Colors.white,
                     ),
                   ),
-                  Text(
-                    ' register',
-                    style: TextStyle(color: Color(0xffc7ede6)),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Text(
+                      ' Login',
+                      style: TextStyle(color: Color(0xffc7ede6)),
+                    ),
                   ),
                 ]),
               ]),
@@ -136,9 +138,8 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   Future<void> registerUser() async {
-    UserCredential user =
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(
-      email: email!,
+    await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      email: email!.trim(),
       password: password!,
     );
   }

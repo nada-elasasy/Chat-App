@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:scholar_chat/firebase_options.dart';
@@ -10,22 +11,26 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
-  runApp(ScholarChat());
+  // Wait until Firebase restores the saved session.
+  final user = await FirebaseAuth.instance.authStateChanges().first;
+  runApp(ScholarChat(isLoggedIn: user != null));
 }
 
 class ScholarChat extends StatelessWidget {
-  const ScholarChat({Key? key}) : super(key: key);
+  const ScholarChat({super.key, required this.isLoggedIn});
+
+  final bool isLoggedIn;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       routes: {
-        LoginPage.id: (context) => LoginPage(),
+        LoginPage.id: (context) => const LoginPage(),
         RegisterPage.id: (context) => RegisterPage(),
-        ChatPage.id: (context) => ChatPage(),
+        ChatPage.id: (context) => const ChatPage(),
       },
-      initialRoute: LoginPage.id,
+      initialRoute: isLoggedIn ? ChatPage.id : LoginPage.id,
     );
   }
 }

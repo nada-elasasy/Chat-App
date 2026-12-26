@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
+import 'package:scholar_chat/helper/auth_error.dart';
 import 'package:scholar_chat/helper/show_snack_par.dart';
 import 'package:scholar_chat/screens/chat_page.dart';
 import 'package:scholar_chat/screens/register_page.dart';
@@ -48,7 +49,7 @@ class _LoginPageState extends State<LoginPage> {
                     style: TextStyle(
                       fontSize: 32,
                       color: Colors.white,
-                      fontFamily: 'pacifico',
+                      fontFamily: 'Pacifico',
                     ),
                   ),
                 ],
@@ -94,22 +95,19 @@ class _LoginPageState extends State<LoginPage> {
                     setState(() {});
                     try {
                       await loginUser();
-                      Navigator.pushNamed(context, ChatPage.id,
-                          arguments: email);
+                      if (!context.mounted) return;
+                      Navigator.pushNamedAndRemoveUntil(
+                          context, ChatPage.id, (route) => false);
                     } on FirebaseAuthException catch (e) {
-                      if (e.code == 'user-not-found') {
-                        showSnackBar(context, 'User not found.');
-                      } else if (e.code == 'wrong-password') {
-                        showSnackBar(context, 'Wrong password.');
-                      }
-                    } catch (e) {
-                      print(e);
-                      showSnackBar(context, 'there was an error');
+                      if (!context.mounted) return;
+                      showSnackBar(context, authErrorMessage(e.code));
+                    } catch (_) {
+                      if (!context.mounted) return;
+                      showSnackBar(context, authErrorMessage(''));
                     }
-                    isLoading = false;
-                    setState(() {});
+                    if (mounted) setState(() => isLoading = false);
                   } else {
-                    showSnackBar(context, 'there was an error');
+                    showSnackBar(context, 'Please fill in all fields.');
                   }
                 },
                 text: 'Login',
@@ -142,7 +140,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> loginUser() async {
-    UserCredential user = await FirebaseAuth.instance
-        .signInWithEmailAndPassword(email: email!, password: password!);
+    await FirebaseAuth.instance
+        .signInWithEmailAndPassword(email: email!.trim(), password: password!);
   }
 }
