@@ -12,11 +12,13 @@ class CustomFormField extends StatelessWidget {
     return TextFormField(
       obscureText: obscureText!,
       validator: (data) {
-        if (data!.isEmpty) {
+        if (data == null || data.isEmpty) {
           return 'Field is required';
         }
+        return null;
       },
       onChanged: onChanged,
+      style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: TextStyle(color: Colors.white),

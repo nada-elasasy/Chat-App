@@ -3,58 +3,63 @@ import 'package:scholar_chat/constants.dart';
 import 'package:scholar_chat/models/message.dart';
 
 class ChatBubble extends StatelessWidget {
-  const ChatBubble({Key? key, required this.message}) : super(key: key);
+  const ChatBubble({super.key, required this.message});
   final Message message;
+
   @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Container(
-        padding: EdgeInsets.only(left: 16, top: 32, bottom: 32, right: 32),
-        margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(32),
-            topRight: Radius.circular(32),
-            bottomLeft: Radius.circular(32),
-          ),
-          color: kPrimaryColor,
-        ),
-        child: Text(
-          message.message,
-          style: TextStyle(
-            color: Colors.white,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _Bubble(message: message, isMe: true);
 }
 
 class ChatBubbleforfriend extends StatelessWidget {
-  const ChatBubbleforfriend({Key? key, required this.message})
-      : super(key: key);
+  const ChatBubbleforfriend({super.key, required this.message});
   final Message message;
+
+  @override
+  Widget build(BuildContext context) => _Bubble(message: message, isMe: false);
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.message, required this.isMe});
+  final Message message;
+  final bool isMe;
+
   @override
   Widget build(BuildContext context) {
+    const radius = Radius.circular(20);
+    final time = message.createdAt == null
+        ? ''
+        : TimeOfDay.fromDateTime(message.createdAt!).format(context);
+
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        padding: EdgeInsets.only(left: 16, top: 32, bottom: 32, right: 32),
-        margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(32),
-            topRight: Radius.circular(32),
-            bottomRight: Radius.circular(32),
-          ),
-          color: Color(0xff006d84),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
-        child: Text(
-          message.message,
-          style: TextStyle(
-            color: Colors.white,
+        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+        decoration: BoxDecoration(
+          color: isMe ? kPrimaryColor : const Color(0xff006d84),
+          borderRadius: BorderRadius.only(
+            topLeft: radius,
+            topRight: radius,
+            bottomLeft: isMe ? radius : Radius.zero,
+            bottomRight: isMe ? Radius.zero : radius,
           ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!isMe)
+              Text(
+                message.id.split('@').first,
+                style: const TextStyle(color: Color(0xffc7ede6), fontSize: 12),
+              ),
+            Text(message.message, style: const TextStyle(color: Colors.white)),
+            const SizedBox(height: 4),
+            Text(time,
+                style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          ],
         ),
       ),
     );
