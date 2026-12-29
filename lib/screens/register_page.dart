@@ -4,12 +4,13 @@ import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import 'package:scholar_chat/constants.dart';
 import 'package:scholar_chat/helper/auth_error.dart';
 import 'package:scholar_chat/helper/show_snack_par.dart';
+import 'package:scholar_chat/helper/validators.dart';
 import 'package:scholar_chat/screens/chat_page.dart';
 import 'package:scholar_chat/widgets/custom_button.dart';
 import 'package:scholar_chat/widgets/custom_text_field.dart';
 
 class RegisterPage extends StatefulWidget {
-  RegisterPage({Key? key}) : super(key: key);
+  const RegisterPage({super.key});
 
   static String id = 'registerpage';
 
@@ -18,6 +19,7 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
+  String? name;
   String? email;
   String? password;
   bool isLoading = false;
@@ -74,15 +76,32 @@ class _RegisterPageState extends State<RegisterPage> {
                   height: 20,
                 ),
                 CustomFormField(
-                    onChanged: (data) {
-                      email = data;
+                    keyboardType: TextInputType.name,
+                    validator: (v) {
+                      final n = v?.trim() ?? '';
+                      return n.isEmpty || n.length > 30
+                          ? 'Enter a name (up to 30 characters)'
+                          : null;
                     },
-                    hintText: 'Enter your email'),
+                    onChanged: (data) {
+                      name = data;
+                    },
+                    hintText: 'Enter your name'),
                 SizedBox(
                   height: 10,
                 ),
                 CustomFormField(
-                    obscureText: true,
+                    onChanged: (data) {
+                      email = data;
+                    },
+                    validator: validateEmail,
+                  hintText: 'Enter your email'),
+                SizedBox(
+                  height: 10,
+                ),
+                CustomFormField(
+                    isPassword: true,
+                  validator: (v) => validatePassword(v, minLength: 6),
                     onChanged: (data) {
                       password = data;
                     },
@@ -110,7 +129,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         }
                         if (mounted) setState(() => isLoading = false);
                       } else {
-                        showSnackBar(context, 'Please fill in all fields.');
+                        showSnackBar(context, 'Please check the fields.');
                       }
                     }),
                 SizedBox(
@@ -138,9 +157,11 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   Future<void> registerUser() async {
-    await FirebaseAuth.instance.createUserWithEmailAndPassword(
+    final credential =
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
       email: email!.trim(),
       password: password!,
     );
+    await credential.user?.updateDisplayName(name!.trim());
   }
 }

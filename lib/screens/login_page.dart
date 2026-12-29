@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import 'package:scholar_chat/helper/auth_error.dart';
 import 'package:scholar_chat/helper/show_snack_par.dart';
+import 'package:scholar_chat/helper/validators.dart';
 import 'package:scholar_chat/screens/chat_page.dart';
 import 'package:scholar_chat/screens/register_page.dart';
 import 'package:scholar_chat/widgets/custom_button.dart';
 import 'package:scholar_chat/widgets/custom_text_field.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({Key? key}) : super(key: key);
+  const LoginPage({super.key});
   static String id = 'loginpage';
 
   @override
@@ -75,18 +76,30 @@ class _LoginPageState extends State<LoginPage> {
                   onChanged: (data) {
                     email = data;
                   },
+                  validator: validateEmail,
                   hintText: 'Enter your email'),
               SizedBox(
                 height: 10,
               ),
               CustomFormField(
-                  obscureText: true,
+                  isPassword: true,
+                  validator: (v) => validatePassword(v),
                   onChanged: (data) {
                     password = data;
                   },
                   hintText: 'Enter your password'),
               SizedBox(
                 height: 20,
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: resetPassword,
+                  child: const Text(
+                    'Forgot password?',
+                    style: TextStyle(color: Color(0xffc7ede6)),
+                  ),
+                ),
               ),
               CustomButton(
                 onTap: () async {
@@ -107,7 +120,7 @@ class _LoginPageState extends State<LoginPage> {
                     }
                     if (mounted) setState(() => isLoading = false);
                   } else {
-                    showSnackBar(context, 'Please fill in all fields.');
+                    showSnackBar(context, 'Please check your email and password.');
                   }
                 },
                 text: 'Login',
@@ -137,6 +150,23 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
     );
+  }
+
+  Future<void> resetPassword() async {
+    final address = email?.trim() ?? '';
+    if (validateEmail(address) != null) {
+      showSnackBar(context, 'Enter your email first.');
+      return;
+    }
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: address);
+      if (!mounted) return;
+      showSnackBar(
+          context, 'If an account exists, a reset link was sent to it.');
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      showSnackBar(context, authErrorMessage(e.code));
+    }
   }
 
   Future<void> loginUser() async {
