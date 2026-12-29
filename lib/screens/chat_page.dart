@@ -20,9 +20,38 @@ class _ChatPageState extends State<ChatPage> {
   final _text = TextEditingController();
   final _messages =
       FirebaseFirestore.instance.collection(kMessagesCollections);
-  late final String _email = FirebaseAuth.instance.currentUser?.email ?? '';
-  late final _stream =
-      _messages.orderBy(kCreatedAt, descending: true).snapshots();
+  final User? _user = FirebaseAuth.instance.currentUser;
+  static const _pageSize = 50;
+  int _limit = _pageSize;
+  int _loaded = 0;
+  late Stream<QuerySnapshot> _stream = _query();
+
+  Stream<QuerySnapshot> _query() => _messages
+      .orderBy(kCreatedAt, descending: true)
+      .limit(_limit)
+      .snapshots();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_loadOlder);
+  }
+
+  // The list is reversed, so the far end holds the oldest messages.
+  void _loadOlder() {
+    if (_scroll.position.extentAfter < 200 && _loaded >= _limit) {
+      setState(() {
+        _limit += _pageSize;
+        _stream = _query();
+      });
+    }
+  }
+
+  // Never fall back to the email: it must not be stored with messages.
+  String get _name {
+    final name = _user?.displayName?.trim() ?? '';
+    return name.isEmpty ? 'User ${_user?.uid.substring(0, 4)}' : name;
+  }
 
   @override
   void dispose() {
@@ -40,10 +69,16 @@ class _ChatPageState extends State<ChatPage> {
           duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
     }
     try {
-      await _messages.add(
-          {kMessage: value, kCreatedAt: DateTime.now(), 'id': _email});
+      await _messages.add({
+        kMessage: value,
+        kCreatedAt: FieldValue.serverTimestamp(),
+        'uid': _user?.uid,
+        'name': _name,
+      });
     } catch (_) {
-      if (mounted) showSnackBar(context, 'Message was not sent.');
+      if (!mounted) return;
+      if (_text.text.isEmpty) _text.text = value;
+      showSnackBar(context, 'Message was not sent.');
     }
   }
 
@@ -89,6 +124,7 @@ class _ChatPageState extends State<ChatPage> {
                 }
                 final list =
                     snapshot.data!.docs.map(Message.fromjson).toList();
+                _loaded = list.length;
                 if (list.isEmpty) {
                   return const Center(child: Text('No messages yet.'));
                 }
@@ -96,7 +132,7 @@ class _ChatPageState extends State<ChatPage> {
                   reverse: true,
                   controller: _scroll,
                   itemCount: list.length,
-                  itemBuilder: (context, index) => list[index].id == _email
+                  itemBuilder: (context, index) => list[index].uid == _user?.uid
                       ? ChatBubble(message: list[index])
                       : ChatBubbleforfriend(message: list[index]),
                 );

@@ -52,7 +52,7 @@ class _Bubble extends StatelessWidget {
           children: [
             if (!isMe)
               Text(
-                message.id.split('@').first,
+                message.name,
                 style: const TextStyle(color: Color(0xffc7ede6), fontSize: 12),
               ),
             Text(message.message, style: const TextStyle(color: Colors.white)),

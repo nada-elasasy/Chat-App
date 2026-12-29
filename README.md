@@ -33,7 +33,8 @@ Email sign-in, live messages, and secured database access.
 | --- | --- | --- |
 | 🔐 | **Authentication** | Register and log in with email and password. |
 | 💬 | **Real-time chat** | New messages appear instantly. |
-| 🕒 | **Message details** | Send time, and the sender name on other people's messages. |
+| 🕒 | **Message details** | Send time, and the display name on other people's messages. |
+| 🔑 | **Password reset** | Send a reset link by email. |
 | 🔁 | **Stays signed in** | The session is restored when the app reopens. |
 | ⚠️ | **Clear errors** | Friendly messages for wrong password, weak password, and no connection. |
 
@@ -48,7 +49,7 @@ Email sign-in, live messages, and secured database access.
 The rules in [`firestore.rules`](firestore.rules) ensure that:
 
 - Only signed-in users can read messages.
-- A user can only send messages under their own email.
+- A user can only send messages under their own user ID, with the server time.
 - Messages must contain 1 to 500 characters.
 - Messages cannot be edited or deleted from the app.
 
