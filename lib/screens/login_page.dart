@@ -166,6 +166,9 @@ class _LoginPageState extends State<LoginPage> {
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       showSnackBar(context, authErrorMessage(e.code));
+    } catch (_) {
+      if (!mounted) return;
+      showSnackBar(context, authErrorMessage(''));
     }
   }
 

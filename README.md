@@ -34,6 +34,8 @@ Email sign-in, live messages, and secured database access.
 | 🔐 | **Authentication** | Register and log in with email and password. |
 | 💬 | **Real-time chat** | New messages appear instantly. |
 | 🕒 | **Message details** | Send time, and the display name on other people's messages. |
+| 📅 | **Date separators** | Messages are grouped under Today, Yesterday, or the date. |
+| 📋 | **Copy message** | Long press a message to copy it. |
 | 🔑 | **Password reset** | Send a reset link by email. |
 | 🔁 | **Stays signed in** | The session is restored when the app reopens. |
 | ⚠️ | **Clear errors** | Friendly messages for wrong password, weak password, and no connection. |

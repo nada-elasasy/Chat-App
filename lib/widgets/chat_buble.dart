@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:scholar_chat/helper/show_snack_par.dart';
 import 'package:scholar_chat/constants.dart';
 import 'package:scholar_chat/models/message.dart';
 
@@ -32,34 +34,40 @@ class _Bubble extends StatelessWidget {
 
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
-        ),
-        padding: const EdgeInsets.all(12),
-        margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
-        decoration: BoxDecoration(
-          color: isMe ? kPrimaryColor : const Color(0xff006d84),
-          borderRadius: BorderRadius.only(
-            topLeft: radius,
-            topRight: radius,
-            bottomLeft: isMe ? radius : Radius.zero,
-            bottomRight: isMe ? Radius.zero : radius,
+      child: GestureDetector(
+        onLongPress: () async {
+          await Clipboard.setData(ClipboardData(text: message.message));
+          if (context.mounted) showSnackBar(context, 'Message copied.');
+        },
+        child: Container(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.75,
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!isMe)
-              Text(
-                message.name,
-                style: const TextStyle(color: Color(0xffc7ede6), fontSize: 12),
-              ),
-            Text(message.message, style: const TextStyle(color: Colors.white)),
-            const SizedBox(height: 4),
-            Text(time,
-                style: const TextStyle(color: Colors.white70, fontSize: 10)),
-          ],
+          padding: const EdgeInsets.all(12),
+          margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+          decoration: BoxDecoration(
+            color: isMe ? kPrimaryColor : const Color(0xff006d84),
+            borderRadius: BorderRadius.only(
+              topLeft: radius,
+              topRight: radius,
+              bottomLeft: isMe ? radius : Radius.zero,
+              bottomRight: isMe ? Radius.zero : radius,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!isMe)
+                Text(
+                  message.name,
+                  style: const TextStyle(color: Color(0xffc7ede6), fontSize: 12),
+                ),
+              Text(message.message, style: const TextStyle(color: Colors.white)),
+              const SizedBox(height: 4),
+              Text(time,
+                  style: const TextStyle(color: Colors.white70, fontSize: 10)),
+            ],
+          ),
         ),
       ),
     );
