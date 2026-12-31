@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scholar_chat/helper/auth_error.dart';
+import 'package:scholar_chat/helper/date_label.dart';
 import 'package:scholar_chat/helper/validators.dart';
 import 'package:scholar_chat/models/message.dart';
 
@@ -24,6 +25,11 @@ void main() {
 
   test('explains a wrong password', () {
     expect(authErrorMessage('wrong-password'), 'Wrong email or password.');
+  });
+
+  test('counts calendar days, not hours', () {
+    expect(daysBetween(DateTime(2026, 1, 1, 23), DateTime(2026, 1, 2, 1)), 1);
+    expect(daysBetween(DateTime(2026, 1, 1, 1), DateTime(2026, 1, 1, 23)), 0);
   });
 
   test('reads a message document', () {

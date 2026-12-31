@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:scholar_chat/constants.dart';
+import 'package:scholar_chat/helper/date_label.dart';
 import 'package:scholar_chat/helper/show_snack_par.dart';
 import 'package:scholar_chat/models/message.dart';
 import 'package:scholar_chat/screens/login_page.dart';
@@ -132,9 +133,33 @@ class _ChatPageState extends State<ChatPage> {
                   reverse: true,
                   controller: _scroll,
                   itemCount: list.length,
-                  itemBuilder: (context, index) => list[index].uid == _user?.uid
-                      ? ChatBubble(message: list[index])
-                      : ChatBubbleforfriend(message: list[index]),
+                  itemBuilder: (context, index) {
+                    final message = list[index];
+                    final bubble = message.uid == _user?.uid
+                        ? ChatBubble(message: message)
+                        : ChatBubbleforfriend(message: message);
+                    // A message still being sent has no server time yet.
+                    final date = message.createdAt ?? DateTime.now();
+                    final older = index + 1 < list.length
+                        ? list[index + 1].createdAt
+                        : null;
+                    if (older != null && daysBetween(older, date) == 0) {
+                      return bubble;
+                    }
+                    return Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            dateLabel(context, date),
+                            style: const TextStyle(
+                                color: Colors.grey, fontSize: 12),
+                          ),
+                        ),
+                        bubble,
+                      ],
+                    );
+                  },
                 );
               },
             ),
@@ -146,6 +171,10 @@ class _ChatPageState extends State<ChatPage> {
               child: TextField(
                 controller: _text,
                 maxLength: 500,
+                minLines: 1,
+                maxLines: 4,
+                textInputAction: TextInputAction.send,
+                textCapitalization: TextCapitalization.sentences,
                 onSubmitted: (_) => _send(),
                 decoration: InputDecoration(
                   hintText: 'Send a message...',
