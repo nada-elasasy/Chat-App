@@ -17,6 +17,10 @@ Email sign-in, live messages, and secured database access.
 
 </div>
 
+## Download
+
+[Download the latest Android APK](https://github.com/nada-elasasy/Chat-App/releases/latest)
+
 ## Table of contents
 
 - [Features](#features)
